@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSphere — Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- AUTH VIEW (LOGIN / REGISTER) -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-logo">🎓</div>
+        <h1>EduSphere</h1>
+        <p>Personal Student Academic &amp; Campus Portal</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-id">Student ID or Email</label>
+          <input type="text" id="login-id" placeholder="e.g., STU202601 or alex@uni.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Portal</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g., Aarav Sharma" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-id">Student ID</label>
+          <input type="text" id="reg-id" placeholder="e.g., STU202601" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">College Email</label>
+          <input type="email" id="reg-email" placeholder="e.g., aarav@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register &amp; Enter Portal</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN PORTAL APP -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-logo-sm">🎓</span>
+        <div>
+          <h2>EduSphere</h2>
+          <small>Student Portal</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="home" onclick="navigateTo('home')">
+          <span>🏠</span> Home Dashboard
+        </button>
+        <button class="nav-item" data-page="profile" onclick="navigateTo('profile')">
+          <span>👤</span> Student Profile
+        </button>
+        <button class="nav-item" data-page="attendance" onclick="navigateTo('attendance')">
+          <span>📊</span> Attendance
+        </button>
+        <button class="nav-item" data-page="timetable" onclick="navigateTo('timetable')">
+          <span>📅</span> Timetable
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-user" id="sidebar-user-info">
+          <strong id="sidebar-user-name">Student</strong>
+          <small id="sidebar-user-id">ID: ---</small>
+        </div>
+        <button class="btn btn-danger btn-block" onclick="handleLogout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Home Dashboard</h1>
+          <p id="page-subtitle">Welcome back! Manage your academic records locally.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-info" id="current-date-badge"></span>
+          <button class="btn btn-outline-danger btn-sm" onclick="resetAllUserData()">🗑️ Delete All Stored Data</button>
+        </div>
+      </header>
+
+      <!-- PAGE 1: HOME DASHBOARD -->
+      <section id="page-home" class="page-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Overall Attendance</span>
+            <h2 id="kpi-attendance">0%</h2>
+            <small id="kpi-attendance-note">No subjects added yet</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tracked Subjects</span>
+            <h2 id="kpi-subjects">0</h2>
+            <small>Active courses</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Weekly Classes</span>
+            <h2 id="kpi-classes">0</h2>
+            <small>Scheduled slots</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Profile Completion</span>
+            <h2 id="kpi-profile">0%</h2>
+            <small>Student details filled</small>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Quick Profile Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Student Overview</h3>
+              <button class="btn btn-sm btn-secondary" onclick="navigateTo('profile')">Edit Profile</button>
+            </div>
+            <div id="home-profile-summary" class="summary-list">
+              <p class="empty-msg">No profile details saved yet. Go to <strong>Student Profile</strong> to add your details.</p>
+            </div>
+          </div>
+
+          <!-- Personal Reminders / Notes -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Academic Tasks &amp; Reminders</h3>
+            </div>
+            <form class="inline-form" onsubmit="addNote(event)">
+              <input type="text" id="note-input" placeholder="Add assignment, exam date, or reminder..." required />
+              <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+            <ul id="notes-list" class="item-list"></ul>
+          </div>
+        </div>
+
+        <!-- Upcoming / Saved Classes Preview -->
+        <div class="card mt-20">
+          <div class="card-header">
+            <h3>Scheduled Timetable Preview</h3>
+            <button class="btn btn-sm btn-secondary" onclick="navigateTo('timetable')">Manage Timetable</button>
+          </div>
+          <div id="home-timetable-preview" class="table-responsive">
+            <p class="empty-msg">No classes added to your timetable yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: STUDENT PROFILE -->
+      <section id="page-profile" class="page-section hidden">
+        <div class="profile-layout">
+          <!-- Live Student ID Card Preview -->
+          <div class="card id-card-preview">
+            <div class="id-card-banner">STUDENT IDENTITY CARD</div>
+            <div class="id-avatar" id="id-avatar-initials">ST</div>
+            <h3 id="card-name">Student Name</h3>
+            <p class="id-roll" id="card-roll">Roll No / ID: Not Set</p>
+            <div class="id-details">
+              <div><span>Department:</span> <strong id="card-dept">—</strong></div>
+              <div><span>Semester / Year:</span> <strong id="card-sem">—</strong></div>
+              <div><span>Blood Group:</span> <strong id="card-blood">—</strong></div>
+              <div><span>Phone:</span> <strong id="card-phone">—</strong></div>
+              <div><span>Guardian:</span> <strong id="card-guardian">—</strong></div>
+            </div>
+            <button class="btn btn-outline-danger btn-block mt-16" onclick="clearProfileData()">🗑️ Delete Profile Details</button>
+          </div>
+
+          <!-- Comprehensive Profile Form -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Edit Student Details</h3>
+              <span class="badge badge-success">Auto-Saved in Browser</span>
+            </div>
+            <form id="profile-form" onsubmit="saveProfile(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Full Name *</label>
+                  <input type="text" id="prof-name" placeholder="Full Name" required />
+                </div>
+                <div class="form-group">
+                  <label>Student ID / Roll Number *</label>
+                  <input type="text" id="prof-roll" placeholder="e.g., 4MC23CS045" required />
+                </div>
+                <div class="form-group">
+                  <label>Department / Branch</label>
+                  <input type="text" id="prof-dept" placeholder="e.g., Computer Science & Engineering" />
+                </div>
+                <div class="form-group">
+                  <label>Semester / Year</label>
+                  <input type="text" id="prof-sem" placeholder="e.g., 5th Semester / 3rd Year" />
+                </div>
+                <div class="form-group">
+                  <label>Date of Birth</label>
+                  <input type="date" id="prof-dob" />
+                </div>
+                <div class="form-group">
+                  <label>Blood Group</label>
+                  <select id="prof-blood">
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Email Address</label>
+                  <input type="email" id="prof-email" placeholder="student@university.edu" />
+                </div>
+                <div class="form-group">
+                  <label>Phone Number</label>
+                  <input type="tel" id="prof-phone" placeholder="+91 98765 43210" />
+                </div>
+                <div class="form-group">
+                  <label>Guardian / Parent Name</label>
+                  <input type="text" id="prof-guardian" placeholder="Guardian Name" />
+                </div>
+                <div class="form-group">
+                  <label>Guardian Contact</label>
+                  <input type="tel" id="prof-guardian-phone" placeholder="Emergency Phone" />
+                </div>
+                <div class="form-group full-span">
+                  <label>Residential Address</label>
+                  <input type="text" id="prof-address" placeholder="Street, City, State, PIN" />
+                </div>
+                <div class="form-group full-span">
+                  <label>Technical Skills &amp; Interests</label>
+                  <input type="text" id="prof-skills" placeholder="e.g., C, Python, Data Structures, Web Development" />
+                </div>
+                <div class="form-group full-span">
+                  <label>Bio / Academic Goals</label>
+                  <textarea id="prof-bio" rows="3" placeholder="Write a short bio, CGPA target, or career objective..."></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Profile Data</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: ATTENDANCE TRACKER -->
+      <section id="page-attendance" class="page-section hidden">
+        <div class="card mb-20">
+          <div class="card-header">
+            <h3>Add Subject Attendance</h3>
+            <button class="btn btn-sm btn-outline-danger" onclick="clearAllAttendance()">🗑️ Delete All Attendance</button>
+          </div>
+          <form class="grid-form-4" onsubmit="addSubjectAttendance(event)">
+            <input type="text" id="att-subject" placeholder="Subject Name (e.g., Operating Systems)" required />
+            <input type="number" id="att-attended" placeholder="Classes Attended" min="0" required />
+            <input type="number" id="att-total" placeholder="Total Classes Held" min="1" required />
+            <button type="submit" class="btn btn-primary">+ Add Subject</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Subject-Wise Attendance Records (75% Minimum Target)</h3>
+          </div>
+          <div id="attendance-list" class="attendance-grid">
+            <p class="empty-msg">No attendance records found. Enter your subjects above to track percentages.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: TIMETABLE MANAGER -->
+      <section id="page-timetable" class="page-section hidden">
+        <div class="card mb-20">
+          <div class="card-header">
+            <h3>Add Class Schedule Slot</h3>
+            <button class="btn btn-sm btn-outline-danger" onclick="clearAllTimetable()">🗑️ Delete Entire Timetable</button>
+          </div>
+          <form class="grid-form-5" onsubmit="addTimetableSlot(event)">
+            <select id="tt-day" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+            <input type="text" id="tt-time" placeholder="Time (e.g., 09:00 - 10:00 AM)" required />
+            <input type="text" id="tt-subject" placeholder="Subject / Lab Name" required />
+            <input type="text" id="tt-room" placeholder="Room / Lab No." required />
+            <input type="text" id="tt-faculty" placeholder="Faculty Name" />
+            <button type="submit" class="btn btn-primary full-span-btn">+ Add to Timetable</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Weekly Class Timetable</h3>
+            <div class="filter-bar">
+              <label for="tt-filter-day">Filter Day:</label>
+              <select id="tt-filter-day" onchange="renderTimetable()">
+                <option value="ALL">All Days</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+              </select>
+            </div>
+          </div>
+          <div id="timetable-container" class="table-responsive">
+            <p class="empty-msg">Your timetable is empty. Add your classes using the form above.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
